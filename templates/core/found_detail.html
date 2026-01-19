@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Found #{{ obj.pk }}{% endblock %}
+{% block content %}
+<h2>{{ obj.title }}</h2>
+<p class="text-muted">{{ obj.cat.cat_name }} • {{ obj.brand }} • {{ obj.color }}</p>
+<p>{{ obj.description|linebreaks }}</p>
+<ul class="list-unstyled">
+  <li><strong>Unique markings:</strong> {{ obj.unique_markings|default:"—" }}</li>
+  <li><strong>Found date:</strong> {{ obj.found_date|default:"—" }}</li>
+  <li><strong>Location:</strong> {{ obj.found_location|default:"—" }}</li>
+  <li><strong>Status:</strong> {{ obj.status }}</li>
+  <li><strong>Tag:</strong> {{ obj.tag_code|default:"—" }}</li>
+  <li><strong>Storage:</strong> {{ obj.storage_location|default:"—" }}</li>
+</ul>
+{% comment %} <hr />
+<h5>Photos</h5>
+<div class="row g-2">
+  {% for p in obj.photos.all %}
+    <div class="col-6 col-md-3"><img src="{{ p.url }}" class="img-fluid rounded" alt=""></div>
+  {% empty %}<p>No photos.</p>{% endfor %}
+</div>
+<hr /> {% endcomment %}
+<hr />
+<h5>Claims</h5>
+<ul>
+  {% for c in obj.claims.all %}
+    <li>Claim #{{ c.pk }} — {{ c.status }} — {{ c.claimant_user|default:"Unknown user" }}</li>
+  {% empty %}<li>No claims yet.</li>{% endfor %}
+</ul>
+<a class="btn btn-outline-primary" href="{% url 'claim_create_for_found' obj.pk %}">Create Claim</a>
+{% endblock %}

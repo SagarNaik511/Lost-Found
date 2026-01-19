@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Create Claim{% endblock %}
+{% block content %}
+<h2>Create Claim</h2>
+<form method="post" class="card card-body">{% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Save Claim</button>
+</form>
+{% endblock %}

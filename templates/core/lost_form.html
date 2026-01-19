@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Report Lost{% endblock %}
+{% block content %}
+<h2>Report Lost Item</h2>
+<form method="post" class="card card-body">{% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" href="{% url 'lost_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

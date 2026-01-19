@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">Staff Dashboard</h2>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4">{{ kpi.claims_pending }}</div>
+        <div class="text-muted">Claims Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4">{{ kpi.matches_pending }}</div>
+        <div class="text-muted">Matches Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4">{{ kpi.lost_open }}</div>
+        <div class="text-muted">Lost Open</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4">{{ kpi.found_inventory }}</div>
+        <div class="text-muted">Found in Inventory</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Work queue: pending claims -->
+<div class="card mb-4">
+  <div class="card-header fw-semibold">Pending Claims</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Found</th>
+            <th>Lost (opt)</th>
+            <th>Claimant</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for c in pending_claims %}
+          <tr>
+            <td>#{{ c.pk }}</td>
+            <td><a href="{% url 'found_detail' c.found_id %}">{{ c.found.title }}</a></td>
+            <td>{% if c.lost_id %}<a href="{% url 'lost_detail' c.lost_id %}">{{ c.lost.title }}</a>{% else %}—{% endif %}</td>
+            <td>{{ c.claimant_user|default:"—" }}</td>
+            <td class="small text-muted">{{ c.notes|default:"—" }}</td>
+            <td>
+              <form method="post" action="{% url 'approve_claim' c.pk %}" class="d-inline">{% csrf_token %}
+                <button class="btn btn-success btn-sm">Approve</button>
+              </form>
+              <form method="post" action="{% url 'reject_claim' c.pk %}" class="d-inline ms-1">{% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm">Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No pending claims.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Work queue: pending matches -->
+<div class="card mb-4">
+  <div class="card-header fw-semibold">Pending Matches</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead>
+          <tr><th>ID</th><th>Lost</th><th>Found</th><th>Score</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for m in pending_matches %}
+          <tr>
+            <td>#{{ m.pk }}</td>
+            <td><a href="{% url 'lost_detail' m.lost_id %}">{{ m.lost.title }}</a></td>
+            <td><a href="{% url 'found_detail' m.found_id %}">{{ m.found.title }}</a></td>
+            <td>{{ m.score|default:"—" }}</td>
+            <td><span class="badge text-bg-secondary">{{ m.get_status_display|default:m.status }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No pending matches.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Hint lists -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Recently Found</div>
+      <ul class="list-group list-group-flush">
+        {% for f in recent_found %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'found_detail' f.pk %}">{{ f.title }}</a>
+            <span class="badge text-bg-light">{{ f.get_status_display|default:f.status }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No items.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Recently Lost</div>
+      <ul class="list-group list-group-flush">
+        {% for l in recent_lost %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'lost_detail' l.pk %}">{{ l.title }}</a>
+            <span class="badge text-bg-light">{{ l.get_status_display|default:l.status }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No items.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

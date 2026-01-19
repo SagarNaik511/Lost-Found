@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Match{% endblock %}
+
+{% block content %}
+<h2>Link Lost & Found (Match)</h2>
+
+<form method="post" class="card card-body">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="mb-3">
+    {{ form.lost.label_tag }}
+    {{ form.lost }}
+    {% for e in form.lost.errors %}
+      <div class="text-danger small">{{ e }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.found.label_tag }}
+    {{ form.found }}
+    {% for e in form.found.errors %}
+      <div class="text-danger small">{{ e }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    {{ form.score.label_tag }}
+    {{ form.score }}
+    <div class="form-text">Optional confidence (e.g., 80 or 95).</div>
+    {% for e in form.score.errors %}
+      <div class="text-danger small">{{ e }}</div>
+    {% endfor %}
+  </div>
+
+  <button class="btn btn-primary w-100">Save Match</button>
+</form>
+
+<p class="text-muted mt-2">
+  <strong>Note:</strong> “Created by” is set automatically to the current staff user.
+</p>
+{% endblock %}

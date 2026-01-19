@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Home • Lost & Found{% endblock %}
+{% block content %}
+<div class="p-5 bg-light rounded-3">
+  <h1 class="display-6">Welcome to Lost & Found</h1>
+  <p class="lead">Report lost items, register found items, create matches and claims.</p>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{% url 'lost_create' %}">Report Lost</a>
+    <a class="btn btn-success" href="{% url 'found_create' %}">Report Found</a>
+  </div>
+</div>
+{% endblock %}
